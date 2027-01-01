@@ -1,6 +1,6 @@
-const { defineConfig, devices } = require('@playwright/test');
+import { defineConfig, devices } from '@playwright/test';
 
-module.exports = defineConfig({
+export default defineConfig({
   testDir: './frontend/tests/e2e',
   // Every test registers its own user, so they can all run at the same time
   fullyParallel: true,

@@ -1,6 +1,6 @@
-const {
+import {
   test, expect, PASSWORD, logIn, openAs, expectPopup, menuLink, logOut
-} = require('./helpers');
+} from './helpers.js';
 
 test('tab types can be added and deleted', async ({ page, api }) => {
   const user = await api.createUser();

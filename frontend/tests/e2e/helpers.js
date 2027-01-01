@@ -1,15 +1,12 @@
-const base = require('@playwright/test');
+import { test as base, expect } from '@playwright/test';
 
-const { expect } = base;
 const PASSWORD = 'secret';
 // Set this when the API isn't served from the same address as the frontend
 const API_URL = process.env.E2E_API_URL || '';
 
-const test = base.test.extend({
-  allowedErrors: [[], { option: true }],
-
+const test = base.extend({
   // Fails the test if the page throws an error, and keeps test errors out of Sentry
-  page: async ({ page, allowedErrors }, use) => {
+  page: async ({ page }, use) => {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.route(/ravenjs\.com/, route => route.fulfill({
@@ -19,7 +16,7 @@ const test = base.test.extend({
     }));
     await page.route(/sentry\.io/, route => route.abort());
     await use(page);
-    expect(errors.filter(error => !allowedErrors.includes(error))).toEqual([]);
+    expect(errors).toEqual([]);
   },
 
   api: async ({ request }, use) => {
@@ -103,4 +100,4 @@ async function logOut(page) {
   await expectPopup(page, 'Logged out');
 }
 
-module.exports = { test, expect, PASSWORD, randomEmail, logIn, openAs, expectPopup, menuLink, logOut };
+export { test, expect, PASSWORD, randomEmail, logIn, openAs, expectPopup, menuLink, logOut };

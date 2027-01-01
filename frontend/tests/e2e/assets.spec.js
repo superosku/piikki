@@ -1,4 +1,4 @@
-const { test, expect, openAs } = require('./helpers');
+import { test, expect, openAs } from './helpers.js';
 
 test('styles, fonts and images load', async ({ page, api }) => {
   const failed = [];

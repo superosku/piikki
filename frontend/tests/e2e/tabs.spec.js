@@ -1,4 +1,4 @@
-const { test, expect, openAs, expectPopup, menuLink } = require('./helpers');
+import { test, expect, openAs, expectPopup, menuLink } from './helpers.js';
 
 test('add tabs for a person', async ({ page, api }) => {
   const user = await api.createUser();
@@ -101,14 +101,9 @@ test('switching between teams', async ({ page, api }) => {
   await expect(page.locator('h1')).toHaveText('First club');
 });
 
-test.describe('unknown team', () => {
-  // The team's persons are also requested, and nothing handles that failing
-  test.use({ allowedErrors: ['AxiosError'] });
-
-  test('shows a warning', async ({ page, api }) => {
-    const user = await api.createUser();
-    await openAs(page, user, '/no-such-team/tab');
-    await expectPopup(page, 'Unknown url');
-    await expect(page).toHaveURL(/#\/choose/);
-  });
+test('unknown team shows a warning', async ({ page, api }) => {
+  const user = await api.createUser();
+  await openAs(page, user, '/no-such-team/tab');
+  await expectPopup(page, 'Unknown url');
+  await expect(page).toHaveURL(/#\/choose/);
 });

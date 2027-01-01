@@ -1,6 +1,6 @@
-const {
+import {
   test, expect, PASSWORD, randomEmail, logIn, openAs, expectPopup, logOut
-} = require('./helpers');
+} from './helpers.js';
 
 test('register, log in, create a team and open it', async ({ page }) => {
   const email = randomEmail();

@@ -35,3 +35,26 @@ jobs:
           -e SECRET_KEY=test-secret-that-is-at-least-32-bytes
           -e TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/piikki_test
           piikki-test
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+      - name: Install the end to end tests
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Start the app
+        run: |
+          docker run -d --name app --network host \
+            -e FLASK_DEBUG=1 \
+            -e SECRET_KEY=test-secret-that-is-at-least-32-bytes \
+            -e DATABASE_URL=postgresql://postgres:postgres@localhost:5432/piikki_test \
+            piikki gunicorn --threads 8 -b 0.0.0.0:8000 autoapp:app
+          docker exec app flask --app autoapp initdb
+      - name: Run the end to end tests
+        run: npm run test:e2e
+        env:
+          E2E_BASE_URL: http://localhost:8000
+      - name: Show the app's log
+        if: failure()
+        run: docker logs app

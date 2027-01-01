@@ -65,11 +65,12 @@ Start backend server
 flask threaded
 ```
 
-Start webpack dev server with autoreloading.
-On production assets are server by flask.
+Start the Vite dev server, which reloads changes automatically. It needs
+Node 24 or newer. In production `npm run build` builds the frontend to `build`
+and Flask serves it.
 
 ```
-./node_modules/webpack-dev-server/bin/webpack-dev-server.js
+npm run dev
 ```
 
 You can now go to http://localhost:8080/ with your browser
@@ -130,7 +131,7 @@ Install a browser for the tests once
 npx playwright install chromium
 ```
 
-Make sure flask server and webpack-dev-server are running and run the tests.
+Make sure the Flask server and the Vite dev server are running and run the tests.
 They create new users and teams in the local database.
 
 ```

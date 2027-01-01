@@ -84,6 +84,11 @@ class UnderTeamContainer extends React.Component {
         type: 'SET_PERSONS',
         data: response.data
       })
+    }).catch(error => {
+      // The request above already handles unknown teams
+      if (!error.response || error.response.status != 404) {
+        showError();
+      }
     });
 
     const currentTeam = this.props.teamState.teams.find(team => team.slug == slug);
