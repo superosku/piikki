@@ -5,6 +5,8 @@ from passlib.hash import pbkdf2_sha256
 from sqlalchemy import ForeignKey
 from sqlalchemy.ext.hybrid import hybrid_property
 
+from backend.clock import utcnow
+
 db = SQLAlchemy()
 
 
@@ -133,7 +135,7 @@ class TabItem(db.Model):
     def can_be_deleted(self):
         return (
             self.added_at + datetime.timedelta(hours=1) >
-            datetime.datetime.now()
+            utcnow()
         )
 
     @property

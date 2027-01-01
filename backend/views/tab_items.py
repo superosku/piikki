@@ -1,9 +1,8 @@
-import datetime
-
 from flask import abort, jsonify, request
 from flask_jwt_extended import current_user, jwt_required
 from voluptuous import Required, Schema
 
+from backend.clock import format_utc, utcnow
 from backend.models import Person, TabItem, TeamMembership, db
 from backend.views.api import api
 from backend.views.base import team_view
@@ -26,7 +25,7 @@ def _repr_tab_item(tab_item):
             'id': tab_item.adder.id,
             'name': tab_item.adder.name,
         } if tab_item.adder else None,
-        'added_at': tab_item.added_at.isoformat(),
+        'added_at': format_utc(tab_item.added_at),
         'can_be_deleted': tab_item.can_be_deleted
     }
 
@@ -142,7 +141,7 @@ def tab_items_add(team):
             team=team,
             person=person,
             adder=current_user,
-            added_at=datetime.datetime.now()
+            added_at=utcnow()
         )
         tab_items.append(tab_item)
         db.session.add(tab_item)
