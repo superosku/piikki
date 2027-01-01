@@ -35,6 +35,7 @@ def users(team):
 @api.route('/teams/<team_slug>/users/<int:user_id>', methods=['DELETE'])
 @jwt_required()
 @team_view
+@team_admin_required
 def remove_user(team, user_id):
     membership = TeamMembership.query.filter_by(
         user_id=user_id,

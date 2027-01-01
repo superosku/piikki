@@ -531,3 +531,21 @@ class TestTabItemsDelete:
         ))
         assert response.status_code == 404
         assert TabItem.query.count() == 1
+
+    def test_cant_delete_other_teams_item_through_own_team(
+        self, logged_in_user, client, team
+    ):
+        other_team = TeamFactory()
+        tab_item = TabItemFactory(
+            team=other_team,
+            person=PersonFactory(team=other_team),
+            adder=UserFactory(),
+            added_at=datetime.datetime.now()
+        )
+        response = client.delete(url_for(
+            'api.tab_items_delete',
+            team_slug=team.slug,
+            tab_item_id=tab_item.id
+        ))
+        assert response.status_code == 404
+        assert TabItem.query.count() == 1

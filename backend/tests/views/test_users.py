@@ -187,7 +187,7 @@ class TestDeleteUserMembership:
         team = TeamFactory(slug='mine')
         user = UserFactory()
         TeamMembershipFactory(user=user, team=team)
-        TeamMembershipFactory(user=logged_in_user, team=team)
+        TeamMembershipFactory(user=logged_in_user, team=team, is_admin=True)
         response = client.delete(url_for(
             'api.remove_user', team_slug='mine', user_id=user.id
         ))
@@ -196,10 +196,20 @@ class TestDeleteUserMembership:
 
     def test_cant_delete_self(self, client, logged_in_user):
         team = TeamFactory(slug='mine')
-        TeamMembershipFactory(user=logged_in_user, team=team)
+        TeamMembershipFactory(user=logged_in_user, team=team, is_admin=True)
         response = client.delete(url_for(
             'api.remove_user', team_slug='mine', user_id=logged_in_user.id
         ))
         assert response.status_code == 400
         assert TeamMembership.query.filter_by(user=logged_in_user).count() == 1
 
+    def test_non_admin_cant_remove_users(self, client, logged_in_user):
+        team = TeamFactory(slug='mine')
+        admin = UserFactory()
+        TeamMembershipFactory(user=admin, team=team, is_admin=True)
+        TeamMembershipFactory(user=logged_in_user, team=team, is_admin=False)
+        response = client.delete(url_for(
+            'api.remove_user', team_slug='mine', user_id=admin.id
+        ))
+        assert response.status_code == 403
+        assert TeamMembership.query.filter_by(user=admin).count() == 1

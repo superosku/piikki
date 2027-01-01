@@ -161,7 +161,7 @@ def tab_items_add(team):
 @jwt_required()
 @team_view
 def tab_items_delete(team, tab_item_id):
-    tab_item = TabItem.query.get(tab_item_id)
+    tab_item = TabItem.query.filter_by(id=tab_item_id, team=team).one()
 
     if not tab_item.can_be_deleted:
         return jsonify({

@@ -38,7 +38,6 @@ def identity(payload):
                 raise
             db.session.rollback()
             time.sleep(1)
-            db.session.begin()
             continue
 
 
