@@ -7,6 +7,7 @@ from flask import Flask, current_app, jsonify, redirect, request
 from flask_cors import CORS
 
 from backend.auth import jwt
+from backend.compaction import compact_old_entries_command
 from backend.models import User
 from backend.views import *
 
@@ -58,6 +59,8 @@ def create_app(
     from backend.views.assets import assets
     app.register_blueprint(api)
     app.register_blueprint(assets)
+
+    app.cli.add_command(compact_old_entries_command)
 
     @app.errorhandler(voluptuous.error.MultipleInvalid)
     def handler_voluptuous_error(multiple_invalid):

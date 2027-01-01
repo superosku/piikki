@@ -84,6 +84,28 @@ uv pip compile --python-version 3.14 --universal requirements.in -o requirements
 uv pip compile --python-version 3.14 --universal requirements-dev.in -o requirements-dev.txt
 ```
 
+# Combining old entries
+
+`flask compact-old-entries` replaces each person's over 2 years old entries
+with a single "Older entries" entry, which doesn't tell what was added, when or
+by whom. Balances stay the same. The limit is rounded back to the start of a
+month.
+
+By default it only shows what would be combined. Saving the changes can't be
+undone, so take a backup first:
+
+```
+flask compact-old-entries
+flask compact-old-entries --apply
+```
+
+Databases created before this feature need this change once. Deploy the new
+code before using `--apply`, because older versions can't show these entries:
+
+```
+ALTER TABLE tab_item ALTER COLUMN adder_id DROP NOT NULL;
+```
+
 # How to run automated tests
 
 ## Python unit tests

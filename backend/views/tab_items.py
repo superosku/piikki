@@ -25,7 +25,7 @@ def _repr_tab_item(tab_item):
         'adder': {
             'id': tab_item.adder.id,
             'name': tab_item.adder.name,
-        },
+        } if tab_item.adder else None,
         'added_at': tab_item.added_at.isoformat(),
         'can_be_deleted': tab_item.can_be_deleted
     }

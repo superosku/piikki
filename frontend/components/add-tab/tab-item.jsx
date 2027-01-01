@@ -20,12 +20,12 @@ class TabItem extends React.Component {
         </div>
       </div>
       <div className="tab-item-content">
-        <div className="info-container">
+        {this.props.tabItem.adder && <div className="info-container">
           <span className="name">
             <i className="fa fa-address-book"></i>
           </span>
           <span className="info">{this.props.tabItem.adder.name}</span>
-        </div>
+        </div>}
         <div className="info-container">
           <span className="name">
             <i className="fa fa-address-book-o"></i>
@@ -49,6 +49,13 @@ class TabItem extends React.Component {
   }
 
   get addedAt() {
+    if (!this.props.tabItem.adder) {
+      // Old entries that have been combined into one
+      return <span>
+        <i className="fa fa-calendar"></i>
+        Before {moment(this.props.tabItem.added_at).format('DD.MM.YY')}
+      </span>
+    }
     return <span>
       <i className="fa fa-calendar"></i>
       {moment(this.props.tabItem.added_at).format('DD.MM.YY')}

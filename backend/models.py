@@ -166,7 +166,8 @@ class TabItem(db.Model):
     adder_id = db.Column(
         db.Integer,
         ForeignKey(User.id),
-        nullable=False
+        # Entries combined by compact-old-entries don't have an adder
+        nullable=True
     )
     adder = db.relationship(User)
 
