@@ -124,18 +124,22 @@ py.test
 
 ## End to end (e2e) tests
 
-Make sure flask server and webpack-dev-server are running
-
-Make sure selenium is installed and started
+Install a browser for the tests once
 
 ```
-./node_modules/selenium-standalone/bin/selenium-standalone install
-./node_modules/selenium-standalone/bin/selenium-standalone start
+npx playwright install chromium
 ```
 
-Run the tests
+Make sure flask server and webpack-dev-server are running and run the tests.
+They create new users and teams in the local database.
 
 ```
-./node_modules/nightwatch/bin/nightwatch
+E2E_API_URL=http://127.0.0.1:5000 npm run test:e2e
+```
+
+If Flask serves the built frontend, set its address instead:
+
+```
+E2E_BASE_URL=http://127.0.0.1:5000 npm run test:e2e
 ```
 

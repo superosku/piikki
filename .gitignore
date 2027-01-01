@@ -4,6 +4,6 @@ __pycache__
 .env
 .build
 build
-nightwatch-reports/
+test-results/
 
 .venv
