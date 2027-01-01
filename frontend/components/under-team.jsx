@@ -1,7 +1,7 @@
 import React from 'react';
 import { connect } from 'react-redux';
 import store from './../store.js';
-import { hashHistory, Link } from 'react-router';
+import { navigate } from './../navigation.js';
 import { authGet } from './../api.js'
 import Spinner from './misc/spinner.jsx';
 import { showError, showPopup } from "../popups";
@@ -16,13 +16,9 @@ class UnderTeam extends React.Component {
       this.props.teamState.loaded &&
       this.props.tabTypeState.loaded &&
       this.props.personState.loaded &&
-      this.props.teamState.currentTeam
-    )
-  }
-
-  get currentTeam() {
-    return this.props.teamState.teams.find(
-      team => team.slug == this.props.teamSlug
+      // The previous team's data is still there right after the team changes
+      this.props.teamState.currentTeam &&
+      this.props.teamState.currentTeam.slug === this.props.teamSlug
     )
   }
 }
@@ -45,16 +41,16 @@ class UnderTeamContainer extends React.Component {
     });
   }
 
-  componentWillMount() {
+  componentDidMount() {
     this.loadTeamData(this.props.params.slug)
   }
 
-  componentWillReceiveProps(nextProps) {
-    if (nextProps.params.slug && (this.props.params.slug != nextProps.params.slug)) {
+  componentDidUpdate(prevProps) {
+    if (this.props.params.slug !== prevProps.params.slug) {
       store.dispatch({
         type: 'UNSET_TEAM'
       });
-      this.loadTeamData(nextProps.params.slug);
+      this.loadTeamData(this.props.params.slug);
     }
   }
 
@@ -72,7 +68,7 @@ class UnderTeamContainer extends React.Component {
           'info': 'The url you tried to access does not exist',
           'class': 'warning'
         });
-        hashHistory.push('/after-login');
+        navigate('/after-login');
       } else {
         showError();
       }

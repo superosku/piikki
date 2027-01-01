@@ -80,6 +80,21 @@ test('pages need a login', async ({ page, api }) => {
   await page.goto('/#/choose');
   await expect(page.locator('.login-container')).toBeVisible();
   await expect(page).toHaveURL(/#\/login/);
+  await expectPopup(page, 'Logged out');
+  await page.reload();
+  await expect(page.locator('.login-container')).toBeVisible();
+});
+
+test('addresses saved from older versions work', async ({ page, api }) => {
+  const user = await api.createUser();
+  const team = await api.createTeam(user);
+  await openAs(page, user, `/${team.slug}/tab/${team.person.id}?_k=abc123`);
+  await expect(page.locator('.add-tab h2')).toHaveText('Tom Tester');
+});
+
+test('unknown address leads to the front page', async ({ page }) => {
+  await page.goto('/#/no/such/page');
+  await expect(page.locator('.login-container')).toBeVisible();
 });
 
 test('invalid saved login leads to the login page', async ({ page }) => {

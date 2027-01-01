@@ -1,14 +1,14 @@
 import store from './store.js';
-import { hashHistory } from 'react-router';
+import { navigate } from './navigation.js';
 import { showPopup } from './popups';
 
 
 function logout() {
-  localStorage.setItem('access_token', undefined);
+  localStorage.removeItem('access_token');
   store.dispatch({
     type: 'AUTH_LOGOUT'
   });
-  hashHistory.push('/login');
+  navigate('/login');
   showPopup({
     header: 'Logged out',
     info: 'You have been logged out.',

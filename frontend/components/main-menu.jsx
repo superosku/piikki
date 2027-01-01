@@ -1,6 +1,6 @@
 import React from 'react';
 import { connect } from 'react-redux';
-import { Link } from 'react-router';
+import { NavLink } from 'react-router';
 
 class MainMenu extends React.Component {
   render() {
@@ -8,30 +8,30 @@ class MainMenu extends React.Component {
       <ul>
         {
           this.props.teamState.currentTeam &&
-          <li><Link to={`/${this.props.slug}/tab`} activeClassName="active">
+          <li><NavLink to={`/${this.props.teamState.currentTeam.slug}/tab`}>
             <i className="fa fa-beer"/>
             <span>
               Tabs
             </span>
-          </Link></li>
+          </NavLink></li>
         }
         {
           this.props.teamState.currentTeam &&
-          <li><Link to={`/${this.props.slug}/log`} activeClassName="active">
+          <li><NavLink to={`/${this.props.teamState.currentTeam.slug}/log`}>
             <i className="fa fa-list"/>
             <span>
               Log
             </span>
-          </Link></li>
+          </NavLink></li>
         }
         {
           this.props.teamState.currentTeam &&
-          <li><Link to={`/${this.props.slug}/settings`} activeClassName="active">
+          <li><NavLink to={`/${this.props.teamState.currentTeam.slug}/settings`}>
             <i className="fa fa-cog"/>
             <span>
               Settings
             </span>
-          </Link></li>
+          </NavLink></li>
         }
         <li className="menu-button">
           <a
@@ -63,10 +63,10 @@ class MainMenu extends React.Component {
           )}
           */}
           <li>
-            <Link to="choose" activeClassName="active" onClick={this.props.closeMenu}>
+            <NavLink to="/choose" onClick={this.props.closeMenu}>
               <i className="fa fa-globe"/>
               <span>Teams</span>
-            </Link>
+            </NavLink>
           </li>
           <li>
             <a className="logout-link" onClick={this.props.logout}>
@@ -104,7 +104,6 @@ class MainMenuContainer extends React.Component {
   render() {
     return <MainMenu
       logout={this.props.logout}
-      slug={this.props.slug}
       teamState={this.props.teamState}
       toggleMenu={this.toggleMenu.bind(this)}
       closeMenu={this.closeMenu.bind(this)}

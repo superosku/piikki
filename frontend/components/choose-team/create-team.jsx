@@ -1,8 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router';
-import { hashHistory } from 'react-router';
 
 import { authPost } from '../../api.js';
+import { navigate } from '../../navigation.js';
 import store from '../../store.js';
 import { showPopup, showError, showFormValidationError } from '../../popups.js';
 import Spinner from './../misc/spinner.jsx';
@@ -29,7 +29,7 @@ class CreateTeam extends React.Component {
         {
           this.props.loading ? <Spinner /> : <div>
             <button type="submit">Create</button>
-            <Link to="choose">back</Link>
+            <Link to="/choose">back</Link>
           </div>
         }
       </form>
@@ -82,7 +82,7 @@ class CreateTeamContainer extends React.Component {
         type: 'SET_TEAMS',
         data: response.data
       });
-      hashHistory.push('/choose');
+      navigate('/choose');
     }).catch(error => {
       if (error.response && error.response.status === 400) {
         this.setState({loading: false})

@@ -1,10 +1,9 @@
 import React from 'react';
 import { connect } from 'react-redux';
 import store from './../../store.js';
-import MainLayoutContainer from './../main-layout.jsx'
-import { Router, Route, IndexRoute, hashHistory, Link } from 'react-router';
-import { authPost, authGet } from '../../api.js';
-import PersonListing from './person-listing.jsx';
+import { Link } from 'react-router';
+import { authPost } from '../../api.js';
+import { navigate } from '../../navigation.js';
 import Spinner from './../misc/spinner.jsx';
 import { showPopup, showError, showFormValidationError } from '../../popups.js';
 
@@ -152,12 +151,6 @@ class AddTabContainer extends React.Component {
     this.setInitialFormData();
   }
 
-  componentWillReceiveProps(nextProps) {
-    if (this.props.personId != nextProps.personId) {
-      this.setInitialFormData();
-    }
-  }
-
   submitForm(event) {
     event.preventDefault();
     var tab_item_data = Object.keys(this.state.formData)
@@ -212,7 +205,7 @@ class AddTabContainer extends React.Component {
         'class': 'success'
       });
 
-      hashHistory.push(`${this.props.slug}/tab`)
+      navigate(`/${this.props.slug}/tab`);
     }).catch(error => {
       if (error.response && error.response.status === 400) {
         this.setState({sending: false});

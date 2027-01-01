@@ -15,7 +15,6 @@ class LoggedIn extends React.Component {
       </div>
       <MainMenu
         logout={this.logout.bind(this)}
-        slug={this.props.slug}
       ></MainMenu>
       <div className="content">
         {this.props.children}
@@ -57,7 +56,6 @@ class LoggedInContainer extends React.Component {
   render() {
     return <LoggedIn
       teamState={this.props.teamState}
-      slug={this.props.params.slug}
       children={this.props.children}
     ></LoggedIn>
   }

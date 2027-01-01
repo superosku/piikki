@@ -4,7 +4,7 @@ import { authGet } from './../../api.js';
 import store from './../../store.js';
 import Spinner from './../misc/spinner.jsx';
 import TabItem from './../add-tab/tab-item.jsx';
-import { Link } from 'react-router';
+import { NavLink } from 'react-router';
 import PersonalSettings from './personal-settings.jsx';
 
 
@@ -16,10 +16,10 @@ class Settings extends React.Component {
         this.props.currentTeam.is_admin ?
           <div>
             <ul className="settings-menu">
-              <li><Link to={`/${this.props.currentTeam.slug}/settings/tab-types`} activeClassName="active">Tab types</Link></li>
-              <li><Link to={`/${this.props.currentTeam.slug}/settings/persons`} activeClassName="active">Persons</Link></li>
-              <li><Link to={`/${this.props.currentTeam.slug}/settings/users`} activeClassName="active">Users</Link></li>
-              <li><Link to={`/${this.props.currentTeam.slug}/settings/personal`} activeClassName="active">Personal</Link></li>
+              <li><NavLink to={`/${this.props.currentTeam.slug}/settings/tab-types`}>Tab types</NavLink></li>
+              <li><NavLink to={`/${this.props.currentTeam.slug}/settings/persons`}>Persons</NavLink></li>
+              <li><NavLink to={`/${this.props.currentTeam.slug}/settings/users`}>Users</NavLink></li>
+              <li><NavLink to={`/${this.props.currentTeam.slug}/settings/personal`}>Personal</NavLink></li>
             </ul>
             <div className="settings-data">
               {

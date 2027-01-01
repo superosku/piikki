@@ -1,8 +1,9 @@
 import React from 'react';
 import { connect } from 'react-redux';
-import { Link, hashHistory } from 'react-router';
+import { Link, Navigate } from 'react-router';
 import axios from 'axios';
 
+import { navigate } from '../../navigation.js';
 import { showPopup, showError, showFormValidationError } from '../../popups.js';
 
 
@@ -87,6 +88,9 @@ class RegisterContainer extends React.Component {
   }
 
   render() {
+    if (this.props.authState.access_token) {
+      return <Navigate to="/after-login" replace />
+    }
     return <Register
       email={this.state.email}
       setEmail={this.setEmail.bind(this)}
@@ -141,7 +145,7 @@ class RegisterContainer extends React.Component {
         'info': 'You have registered succesfully. You can now log in with the credentials you provided.',
         'class': 'success'
       }, 10000);
-      hashHistory.push('/login');
+      navigate('/login');
     }).catch((error) => {
       if (error.response && error.response.status === 400) {
         this.setState({submitting: false});
@@ -150,12 +154,6 @@ class RegisterContainer extends React.Component {
         showError();
       }
     });
-  }
-
-  componentWillMount() {
-    if (this.props.authState.access_token) {
-      hashHistory.push('/after-login');
-    }
   }
 }
 
