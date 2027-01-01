@@ -5,16 +5,10 @@ const PASSWORD = 'secret';
 const API_URL = process.env.E2E_API_URL || '';
 
 const test = base.extend({
-  // Fails the test if the page throws an error, and keeps test errors out of Sentry
+  // Fails the test if the page throws an error
   page: async ({ page }, use) => {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    await page.route(/ravenjs\.com/, route => route.fulfill({
-      contentType: 'text/javascript',
-      headers: { 'Access-Control-Allow-Origin': '*' },
-      body: 'window.Raven = {config: () => ({install: () => {}})};'
-    }));
-    await page.route(/sentry\.io/, route => route.abort());
     await use(page);
     expect(errors).toEqual([]);
   },
