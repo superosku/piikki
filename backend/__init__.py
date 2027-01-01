@@ -14,6 +14,8 @@ from backend.views import *
 
 
 def authenticate(username, password):
+    if not isinstance(username, str) or not isinstance(password, str):
+        return None
     user = User.query.filter_by(
         email=username.lower(),
         is_invite=False
@@ -24,7 +26,9 @@ def authenticate(username, password):
 
 def identity(payload):
     print("Get user identity")
-    user_id = payload['identity']
+    user_id = payload.get('identity')
+    if user_id is None:
+        return None
     retry_count = 0
     while True:
         try:

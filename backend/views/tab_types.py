@@ -1,10 +1,11 @@
 from flask import jsonify, request
 from flask_jwt import jwt_required
-from voluptuous import All, Coerce, Length, Required, Schema, Range
+from voluptuous import All, Length, Required, Schema, Range
 
 from backend.models import TabType, db
 from backend.views.api import api
 from backend.views.base import team_view, team_admin_required
+from backend.views.validators import finite_number
 
 
 def _tab_types_response(team):
@@ -28,7 +29,7 @@ def _tab_types_response(team):
 
 tab_type_schema = Schema({
     Required('name'): All(str, Length(min=1, max=20)),
-    Required('price'): All(Coerce(float), Range(min=0.01, max=999))
+    Required('price'): All(finite_number, Range(min=0.01, max=99.99))
 })
 
 
@@ -56,7 +57,7 @@ def create_tab_type(team):
     return _tab_types_response(team)
 
 
-@api.route('/teams/<team_slug>/tab-types/<tab_type_id>', methods=['DELETE'])
+@api.route('/teams/<team_slug>/tab-types/<int:tab_type_id>', methods=['DELETE'])
 @jwt_required()
 @team_view
 @team_admin_required

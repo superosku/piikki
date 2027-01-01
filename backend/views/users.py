@@ -2,11 +2,12 @@ import datetime
 
 from flask import abort, jsonify, request
 from flask_jwt import current_identity, jwt_required
-from voluptuous import Boolean, Email, Required, Schema
+from voluptuous import Boolean, Required, Schema
 
 from backend.models import TeamMembership, User, db
 from backend.views.api import api
 from backend.views.base import team_admin_required, team_view
+from backend.views.validators import LowerCaseEmail
 
 
 def _get_users_response(team):
@@ -53,7 +54,7 @@ def remove_user(team, user_id):
 
 
 user_invite_schema = Schema({
-    Required('email'): Email(),
+    Required('email'): LowerCaseEmail,
     Required('is_admin'): Boolean()
 })
 

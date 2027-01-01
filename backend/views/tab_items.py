@@ -2,12 +2,13 @@ import datetime
 
 from flask import abort, jsonify, request
 from flask_jwt import current_identity, jwt_required
-from voluptuous import Coerce, Required, Schema
+from voluptuous import Required, Schema
 
 from backend.models import Person, TabItem, TeamMembership, db
 from backend.views.api import api
 from backend.views.base import team_view
 from backend.views.persons import _get_person_data
+from backend.views.validators import MAX_INTEGER, Amount, Id, Price
 
 
 def _repr_tab_item(tab_item):
@@ -38,6 +39,8 @@ def tab_items(team):
 
     try:
         page = int(request.args.get('page', 0))
+        if not 0 <= page <= MAX_INTEGER:
+            raise ValueError()
     except ValueError:
         return jsonify({
             'errors': {
@@ -90,10 +93,10 @@ def tab_items(team):
 tab_items_schema = Schema({
     Required('tab_items'): [{
         Required('name'): str,
-        Required('price'): Coerce(float),
-        Required('amount'): Coerce(float),
+        Required('price'): Price,
+        Required('amount'): Amount,
     }],
-    Required('person_id'): Coerce(int)
+    Required('person_id'): Id
 })
 
 
@@ -157,7 +160,7 @@ def tab_items_add(team):
     ), 201
 
 
-@api.route('/teams/<team_slug>/tab-items/<tab_item_id>', methods=['DELETE'])
+@api.route('/teams/<team_slug>/tab-items/<int:tab_item_id>', methods=['DELETE'])
 @jwt_required()
 @team_view
 def tab_items_delete(team, tab_item_id):

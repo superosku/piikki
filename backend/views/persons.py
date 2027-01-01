@@ -53,7 +53,7 @@ def persons(team):
     return jsonify(_get_person_data(team))
 
 
-@api.route('/teams/<team_slug>/persons/<person_id>', methods=['PUT'])
+@api.route('/teams/<team_slug>/persons/<int:person_id>', methods=['PUT'])
 @jwt_required()
 @team_view
 @team_admin_required

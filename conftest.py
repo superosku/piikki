@@ -21,14 +21,21 @@ def app():
     FlaskJSON(app)
     app.response_class = JsonTestResponse
 
-    return app
+    yield app
+
+    # Every test has its own app and connection pool. Without this the
+    # database runs out of connections.
+    with app.app_context():
+        db.session.remove()
+        db.engine.dispose()
 
 
 @pytest.fixture
 def request_ctx(app):
     ctx = app.test_request_context()
     ctx.push()
-    return ctx
+    yield ctx
+    ctx.pop()
 
 
 @pytest.fixture

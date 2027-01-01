@@ -1,13 +1,14 @@
 import datetime
 
 from flask import abort, jsonify, request
-from voluptuous import All, Email, Length, Required, Schema
+from voluptuous import All, Length, Required, Schema
 
 from backend.models import User, db
 from backend.views.api import api
+from backend.views.validators import LowerCaseEmail
 
 register_schema = Schema({
-    Required('email'): Email(),
+    Required('email'): LowerCaseEmail,
     Required('password'): All(str, Length(min=6)),
     Required('first_name'): All(str, Length(min=3)),
     Required('last_name'): All(str, Length(min=3)),
@@ -42,7 +43,7 @@ def register():
             }), 400
 
     user = User(
-        email=data['email'].lower(),
+        email=data['email'],
         password=data['password'],
         first_name=data['first_name'],
         last_name=data['last_name'],
