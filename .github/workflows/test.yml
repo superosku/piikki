@@ -1,0 +1,35 @@
+name: Test
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:14
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: piikki_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the production image
+        run: docker build -t piikki .
+      - name: Run the backend tests inside the image
+        run: >-
+          docker run --rm --network host
+          -e SECRET_KEY=test-secret
+          -e TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/piikki_test
+          piikki python -m pytest
