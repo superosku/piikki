@@ -83,6 +83,31 @@ test('log can be searched, paged and deleted from', async ({ page, api }) => {
   await expect(page.locator('.log-count')).toHaveText('54 items.');
 });
 
+test.describe('in Finland', () => {
+  test.use({ timezoneId: 'Europe/Helsinki' });
+
+  for (const [season, addedAt, shown] of [
+    ['summer', '2026-07-01T21:30:00.123456+00:00', '02.07.2600:30'],
+    ['winter', '2026-12-31T22:05:00+00:00', '01.01.2700:05']
+  ]) {
+    test(`log shows local time in ${season}`, async ({ page, api }) => {
+      const user = await api.createUser();
+      const team = await api.createTeam(user);
+      await api.addTabs(user, team, [{ name: 'Beer', price: 1, amount: 1 }]);
+      await page.route(/\/tab-items\?/, async route => {
+        const response = await route.fetch();
+        const json = await response.json();
+        json.data.forEach(item => { item.added_at = addedAt; });
+        await route.fulfill({ response, json });
+      });
+      await openAs(page, user, `/${team.slug}/tab`);
+      await menuLink(page, 'Log').click();
+
+      await expect(page.locator('.tab-item .time-thing')).toHaveText(shown);
+    });
+  }
+});
+
 test('switching between teams', async ({ page, api }) => {
   const user = await api.createUser();
   const first = await api.createTeam(user, 'First club');

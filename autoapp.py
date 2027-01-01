@@ -4,6 +4,7 @@ import random
 import click
 
 from backend import create_app
+from backend.clock import utcnow
 from backend.models import (Person, TabItem, TabType, Team, TeamMembership,
                             User, db)
 
@@ -30,7 +31,7 @@ def initdb():
         email='test@test.fi',
         first_name='Test',
         last_name='User',
-        registered_at=datetime.datetime.now(),
+        registered_at=utcnow(),
         is_invite=False
     )
     user.password = 'secret'
@@ -81,7 +82,7 @@ def initdb():
                 person=person,
                 adder=user,
                 added_at=(
-                    datetime.datetime.now() - datetime.timedelta(minutes=i)
+                    utcnow() - datetime.timedelta(minutes=i)
                 ),
                 team=person.team
             )

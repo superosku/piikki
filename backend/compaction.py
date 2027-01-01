@@ -4,6 +4,7 @@ import click
 from flask.cli import with_appcontext
 from sqlalchemy import delete, func, insert, select
 
+from backend.clock import utcnow
 from backend.models import TabItem, Team, db
 
 YEARS_TO_KEEP = 2
@@ -103,7 +104,7 @@ def compact_old_entries_command(apply):
 
     This can't be undone.
     """
-    cutoff = get_cutoff(datetime.datetime.now())
+    cutoff = get_cutoff(utcnow())
     click.echo('Database: {}'.format(db.engine.url.render_as_string()))
     click.echo('Combining entries before {:%Y-%m-%d}'.format(cutoff))
 

@@ -1,9 +1,8 @@
-import datetime
-
 import factory
 from factory import Factory
 
 from backend import TabType, Team, TeamMembership, User, db, TabItem, Person
+from backend.clock import utcnow
 
 
 class SQLAlchemyModelFactory(Factory):
@@ -29,7 +28,7 @@ class UserFactory(SQLAlchemyModelFactory):
     first_name = 'Pekka'
     last_name = 'Puupää'
     email = factory.Sequence(lambda n: 'user-{}@test.fi'.format(n))
-    registered_at = datetime.datetime.now()
+    registered_at = utcnow()
     password = 'secret'
     is_invite = False
 
@@ -65,7 +64,7 @@ class TabItemFactory(SQLAlchemyModelFactory):
     price = 2
     amount = 1
 
-    added_at = datetime.datetime.now()
+    added_at = utcnow()
 
 
 class PersonFactory(SQLAlchemyModelFactory):

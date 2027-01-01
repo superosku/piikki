@@ -1,8 +1,7 @@
-import datetime
-
 from flask import abort, jsonify, request
 from voluptuous import All, Length, Required, Schema
 
+from backend.clock import utcnow
 from backend.models import User, db
 from backend.views.api import api
 from backend.views.validators import LowerCaseEmail
@@ -29,7 +28,7 @@ def register():
             user.password = data['password']
             user.first_name = data['first_name']
             user.last_name = data['last_name']
-            user.registered_at = datetime.datetime.now()
+            user.registered_at = utcnow()
             user.is_invite = False
 
             db.session.commit()
@@ -47,7 +46,7 @@ def register():
         password=data['password'],
         first_name=data['first_name'],
         last_name=data['last_name'],
-        registered_at=datetime.datetime.now(),
+        registered_at=utcnow(),
         is_invite=False
     )
     db.session.add(user)

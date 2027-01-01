@@ -5,6 +5,7 @@ import pytest
 from flask import url_for
 
 from backend import TabItem
+from backend.clock import format_utc, utcnow
 from backend.tests.factories import (PersonFactory, TabItemFactory,
                                      TabTypeFactory, TeamFactory,
                                      TeamMembershipFactory, UserFactory)
@@ -61,7 +62,7 @@ class TestTabItemsViewAuthorized:
                         'id': 1
                     },
                     'name': 'Beer',
-                    'added_at': tab_item.added_at.isoformat(),
+                    'added_at': format_utc(tab_item.added_at),
                     'id': 1,
                     'amount': 1,
                     'can_be_deleted': True
@@ -69,6 +70,21 @@ class TestTabItemsViewAuthorized:
             ]
         }
         assert response.json == expected_data
+
+    def test_returns_added_at_with_utc_offset(self, client, logged_in_user):
+        team = TeamFactory(slug='mine')
+        TeamMembershipFactory(team=team, user=logged_in_user)
+        TabItemFactory(
+            team=team,
+            adder=logged_in_user,
+            person=PersonFactory(team=team),
+            added_at=datetime.datetime(2026, 7, 1, 21, 30)
+        )
+
+        response = client.get(url_for('api.tab_items', team_slug='mine'))
+        assert response.json['data'][0]['added_at'] == (
+            '2026-07-01T21:30:00+00:00'
+        )
 
     def test_doesnt_return_extra_data(self, client, logged_in_user):
         team = TeamFactory(slug='mine')
@@ -103,7 +119,7 @@ class TestTabItemsViewAuthorized:
                         'id': 1
                     },
                     'name': 'Beer',
-                    'added_at': tab_item.added_at.isoformat(),
+                    'added_at': format_utc(tab_item.added_at),
                     'id': 1,
                     'amount': 1,
                     'can_be_deleted': True
@@ -144,7 +160,7 @@ class TestTabItemsViewAuthorized:
             adder=logged_in_user,
             person=person,
             name='Oldest',
-            added_at=datetime.datetime.now() - datetime.timedelta(days=1)
+            added_at=utcnow() - datetime.timedelta(days=1)
         )
 
         response = client.get(
@@ -166,7 +182,7 @@ class TestTabItemsViewAuthorized:
                         'id': 1
                     },
                     'name': 'Oldest',
-                    'added_at': tab_item.added_at.isoformat(),
+                    'added_at': format_utc(tab_item.added_at),
                     'id': tab_item.id,
                     'amount': 1,
                     'can_be_deleted': False
@@ -187,14 +203,14 @@ class TestTabItemsViewAuthorized:
             adder=logged_in_user,
             person=person1,
             name='Oldest',
-            added_at=datetime.datetime.now() - datetime.timedelta(days=1)
+            added_at=utcnow() - datetime.timedelta(days=1)
         )
         TabItemFactory(
             team=team,
             adder=logged_in_user,
             person=person2,
             name='Oldest',
-            added_at=datetime.datetime.now() - datetime.timedelta(days=1)
+            added_at=utcnow() - datetime.timedelta(days=1)
         )
 
         response = client.get(
@@ -216,7 +232,7 @@ class TestTabItemsViewAuthorized:
                         'id': 1
                     },
                     'name': 'Oldest',
-                    'added_at': tab_item.added_at.isoformat(),
+                    'added_at': format_utc(tab_item.added_at),
                     'id': tab_item.id,
                     'amount': 1,
                     'can_be_deleted': False
@@ -237,14 +253,14 @@ class TestTabItemsViewAuthorized:
             adder=logged_in_user,
             person=person,
             name='Beer',
-            added_at=datetime.datetime.now() - datetime.timedelta(days=1)
+            added_at=utcnow() - datetime.timedelta(days=1)
         )
         TabItemFactory(
             team=team,
             adder=logged_in_user,
             person=person,
             name='Cider',
-            added_at=datetime.datetime.now() - datetime.timedelta(days=1)
+            added_at=utcnow() - datetime.timedelta(days=1)
         )
 
         response = client.get(
@@ -266,7 +282,7 @@ class TestTabItemsViewAuthorized:
                         'id': 1
                     },
                     'name': 'Beer',
-                    'added_at': tab_item.added_at.isoformat(),
+                    'added_at': format_utc(tab_item.added_at),
                     'id': tab_item.id,
                     'amount': 1,
                     'can_be_deleted': False
@@ -495,7 +511,7 @@ class TestTabItemsDelete:
             team=team,
             person=PersonFactory(team=team),
             adder=logged_in_user,
-            added_at=datetime.datetime.now() - datetime.timedelta(minutes=61)
+            added_at=utcnow() - datetime.timedelta(minutes=61)
         )
         assert TabItem.query.count() == 1
         response = client.delete(url_for(
@@ -521,7 +537,7 @@ class TestTabItemsDelete:
             adder=UserFactory(memberships=[
                 TeamMembershipFactory.build(team=other_team)
             ]),
-            added_at=datetime.datetime.now()
+            added_at=utcnow()
         )
         assert TabItem.query.count() == 1
         response = client.delete(url_for(
@@ -540,7 +556,7 @@ class TestTabItemsDelete:
             team=other_team,
             person=PersonFactory(team=other_team),
             adder=UserFactory(),
-            added_at=datetime.datetime.now()
+            added_at=utcnow()
         )
         response = client.delete(url_for(
             'api.tab_items_delete',
