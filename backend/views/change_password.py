@@ -1,5 +1,5 @@
 from flask import abort, jsonify, request
-from flask_jwt import current_identity, jwt_required
+from flask_jwt_extended import current_user, jwt_required
 from voluptuous import All, Length, Required, Schema
 
 from backend.models import db
@@ -19,12 +19,12 @@ def change_password():
 
     data = register_schema(request.json)
 
-    if not current_identity.check_password(data['current_password']):
+    if not current_user.check_password(data['current_password']):
         return jsonify({'errors': {
             'current_password': 'Current password was invalid'
         }}), 400
 
-    current_identity.password = data['new_password']
+    current_user.password = data['new_password']
     db.session.commit()
 
     return jsonify({

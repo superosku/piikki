@@ -2,7 +2,7 @@ import random
 import string
 
 from flask import jsonify, request, abort
-from flask_jwt import current_identity, jwt_required
+from flask_jwt_extended import current_user, jwt_required
 from inflection import parameterize
 from voluptuous import Required, Schema, All, Length
 
@@ -12,7 +12,7 @@ from backend.views.api import api
 
 def _get_teams_response():
     team_memberships = TeamMembership.query.filter(
-        TeamMembership.user == current_identity
+        TeamMembership.user == current_user
     ).all()
     return jsonify(
         [
@@ -61,15 +61,15 @@ def teams_add():
 
     team = Team(name=name, slug=slug)
     db.session.add(team)
-    TeamMembership(
+    db.session.add(TeamMembership(
         team=team,
-        user=current_identity,
+        user=current_user,
         is_admin=True
-    )
+    ))
 
     db.session.add(TabType(name='Beer', price=1, team=team))
     db.session.add(TabType(name='Cider', price=2, team=team))
-    db.session.add(Person(name=current_identity.name, team=team))
+    db.session.add(Person(name=current_user.name, team=team))
 
     db.session.commit()
 

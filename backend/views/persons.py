@@ -1,6 +1,6 @@
 from decimal import Decimal
 from flask import jsonify, request
-from flask_jwt import jwt_required
+from flask_jwt_extended import jwt_required
 from voluptuous import Schema, Required, All, Length
 
 from backend.models import Person, TabItem, db
@@ -17,9 +17,7 @@ def _get_person_data(team):
                 Decimal('0.00')
             )
         )
-        .outerjoin(
-            (TabItem, (Person.id == TabItem.person_id))
-        )
+        .outerjoin(TabItem, Person.id == TabItem.person_id)
         .group_by(Person)
         .order_by(Person.name)
         .filter(Person.team_id == team.id)

@@ -64,7 +64,7 @@ class TestLogin:
         assert response.status_code == 401
 
     @pytest.mark.parametrize('data', [
-        {}, 'not json', {'username': 'pekka@test.fi'},
+        {}, [], 'not json', {'username': 'pekka@test.fi'},
         {'username': 1, 'password': 'secret'},
         {'username': 'pekka@test.fi', 'password': 1},
         {'username': {'a': 1}, 'password': ['secret']},
@@ -82,7 +82,7 @@ class TestToken:
 
     @pytest.fixture
     def claims(self, user):
-        now = datetime.datetime.utcnow()
+        now = datetime.datetime.now(datetime.timezone.utc)
         return {
             'identity': user.id,
             'iat': now,
@@ -91,10 +91,9 @@ class TestToken:
         }
 
     def _encode(self, app, claims, key=None, algorithm='HS256'):
-        token = jwt.encode(
+        return jwt.encode(
             claims, key or app.config['SECRET_KEY'], algorithm=algorithm
         )
-        return token if isinstance(token, str) else token.decode('utf-8')
 
     def test_accepts_valid_token(self, app, client, claims):
         token = self._encode(app, claims)
@@ -181,3 +180,32 @@ class TestToken:
     ])
     def test_rejects_malformed_headers(self, client, user, authorization):
         assert _get_teams(client, authorization).status_code == 401
+
+
+@pytest.mark.usefixtures('request_ctx', 'database')
+class TestLoginsFromBeforeTheUpgrade:
+    """Made with Python 3.5, Flask-JWT 0.3.2, PyJWT 1.4.2, passlib 1.7.1"""
+    TOKEN = (
+        'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJuYmYiOjE3OTg3OTQ2NDE'
+        'sImlkZW50aXR5IjoxLCJpYXQiOjE3OTg3OTQ2NDEsImV4cCI6NDk1MjM5NDY'
+        '0MX0.nB4yavT_8gbRLn6OdVX21dB6AJ___ZMSK2qFwOPPVVM'
+    )
+    PASSWORD_HASH = (
+        '$pbkdf2-sha256$29000$ydkb45wTQmhN6b03JqT0Pg$TX8CvT'
+        'EOWL3c.c.8sK6aekWX2apiVNThCYL6Yw5Kh1c'
+    )
+
+    def test_old_token_still_works(self, app, client):
+        app.config['SECRET_KEY'] = 'legacy-key'
+        assert UserFactory().id == 1
+        assert _get_teams(client, 'JWT ' + self.TOKEN).status_code == 200
+
+    def test_old_password_still_works(self, client):
+        user = UserFactory(email='old@test.fi')
+        user.hash = self.PASSWORD_HASH
+        db.session.commit()
+        for password, status_code in (
+            ('legacy-password', 200), ('wrong', 401)
+        ):
+            response = _login(client, 'old@test.fi', password)
+            assert response.status_code == status_code

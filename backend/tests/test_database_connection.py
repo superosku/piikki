@@ -2,13 +2,8 @@ import pytest
 import sqlalchemy
 from flask import url_for
 
-import backend
-from backend import User, db
+from backend import create_app, db
 from backend.tests.factories import UserFactory
-
-
-class Slept(Exception):
-    pass
 
 
 @pytest.mark.usefixtures('request_ctx', 'database')
@@ -16,20 +11,6 @@ class TestDroppedDatabaseConnection:
     @pytest.fixture
     def logged_in_user(self):
         return UserFactory()
-
-    def test_waits_before_retrying(self, logged_in_user, monkeypatch):
-        def sleep(seconds):
-            raise Slept()
-
-        def get(user_id):
-            raise sqlalchemy.exc.OperationalError('SELECT 1', {}, None)
-
-        monkeypatch.setattr(backend.time, 'sleep', sleep)
-        monkeypatch.setattr(User, 'query', type('Query', (), {
-            'get': staticmethod(get)
-        }))
-        with pytest.raises(Slept):
-            backend.identity({'identity': 1})
 
     def test_request_succeeds_after_connection_is_dropped(
         self, app, client, logged_in_user
@@ -50,3 +31,12 @@ class TestDroppedDatabaseConnection:
                 'AND pid <> pg_backend_pid()'
             )).fetchall()
         engine.dispose()
+
+
+@pytest.mark.parametrize('scheme', ['postgres', 'postgresql'])
+def test_supports_database_url_from_fly(scheme):
+    app = create_app(database_uri=scheme + '://user:pass@host:5432/piikki')
+    with app.app_context():
+        assert db.engine.url.render_as_string(hide_password=False) == (
+            'postgresql://user:pass@host:5432/piikki'
+        )

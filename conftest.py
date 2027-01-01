@@ -1,9 +1,7 @@
 import os
 
-import jwt
 import pytest
-from flask import current_app
-from flask_json import FlaskJSON, JsonTestResponse
+from flask_jwt_extended import create_access_token
 
 from backend import create_app, db
 
@@ -17,9 +15,6 @@ def app():
         )
     )
     app.debug = True
-
-    FlaskJSON(app)
-    app.response_class = JsonTestResponse
 
     yield app
 
@@ -48,14 +43,9 @@ def _get_client(client, logged_in_user):
 
     headers = {}
 
-    from backend import identity
-
     if logged_in_user:
-        identity = identity({'identity': logged_in_user.id})
-        # token = jwt.jwt_encode_callback(identity)
-        token = current_app.jwt.jwt_encode_callback(identity)
         headers['Authorization'] = 'JWT {}'.format(
-            token.decode('utf-8')
+            create_access_token(identity=logged_in_user)
         )
 
     def decorated_open(self, *args, **kwargs):

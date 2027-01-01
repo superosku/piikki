@@ -1,7 +1,7 @@
 from functools import wraps
 
 from flask import abort
-from flask_jwt import current_identity
+from flask_jwt_extended import current_user
 
 
 def team_view(f):
@@ -10,7 +10,7 @@ def team_view(f):
         from backend import Team
         team = Team.query.filter_by(slug=team_slug).first_or_404()
         if team not in [
-            membership.team for membership in current_identity.memberships
+            membership.team for membership in current_user.memberships
         ]:
             abort(404)
         return f(team, *args, **kwargs)
@@ -23,7 +23,7 @@ def team_admin_required(f):
         from backend import TeamMembership
         membership = TeamMembership.query.filter_by(
             team=team,
-            user=current_identity
+            user=current_user
         ).one()
         if not membership.is_admin:
             abort(403)

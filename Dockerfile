@@ -1,4 +1,4 @@
-FROM node:14-slim
+FROM node:14-slim AS frontend
 
 WORKDIR /app
 
@@ -12,21 +12,28 @@ COPY frontend ./frontend
 
 RUN ./node_modules/webpack/bin/webpack.js
 
-FROM python:3.5-slim
+FROM python:3.14-slim AS backend
 
 WORKDIR /app
 
 COPY requirements.txt ./
 
-RUN pip install -r requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
 
-COPY --from=0 /app/build ./build
+COPY --from=frontend /app/build ./build
 
 COPY backend ./backend
 COPY autoapp.py ./
-COPY conftest.py ./
-COPY index.html ./
-COPY pytest.ini ./
 
 CMD ["gunicorn", "-b", "0.0.0.0:8000", "autoapp:app"]
 
+FROM backend AS test
+
+COPY requirements-dev.txt conftest.py pytest.ini ./
+
+RUN pip install --no-cache-dir -r requirements-dev.txt
+
+CMD ["python", "-m", "pytest"]
+
+# The last stage is the default one, so this is what gets deployed
+FROM backend

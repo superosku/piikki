@@ -1,7 +1,7 @@
 import datetime
 
 from flask import abort, jsonify, request
-from flask_jwt import current_identity, jwt_required
+from flask_jwt_extended import current_user, jwt_required
 from voluptuous import Required, Schema
 
 from backend.models import Person, TabItem, TeamMembership, db
@@ -120,7 +120,7 @@ def tab_items_add(team):
         }), 400
 
     team_member = TeamMembership.query.filter_by(
-        user=current_identity,
+        user=current_user,
         team=team
     ).one()
 
@@ -141,7 +141,7 @@ def tab_items_add(team):
             amount=tab_item_data['amount'],
             team=team,
             person=person,
-            adder=current_identity,
+            adder=current_user,
             added_at=datetime.datetime.now()
         )
         tab_items.append(tab_item)

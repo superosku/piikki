@@ -5,3 +5,4 @@ from .teams import *
 from .register import *
 from .change_password import *
 from .users import *
+from .login import *

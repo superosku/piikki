@@ -21,16 +21,16 @@ Create database
 createdb piikki
 ```
 
-Create python virtualenv
+Create python virtualenv (Python 3.14)
 
 ```
-mkvirtualenv piikki --python=`which python3.5`
+python3.14 -m venv .venv
 ```
 
 Put these to `.env` file
 
 ```
-workon piikki
+source .venv/bin/activate
 export FLASK_DEBUG=1
 export FLASK_APP='autoapp.py'
 export SECRET_KEY='super-secret'
@@ -41,7 +41,7 @@ export API_URL='http://127.0.0.1:5000'
 Install python packages
 
 ```
-pip install -r requirements.txt
+pip install -r requirements.txt -r requirements-dev.txt
 
 ```
 
@@ -73,6 +73,16 @@ On production assets are server by flask.
 ```
 
 You can now go to http://localhost:8080/ with your browser
+
+## Updating python packages
+
+Edit `requirements.in` or `requirements-dev.in` and lock the versions with
+[uv](https://docs.astral.sh/uv/). Add `--upgrade` to update everything.
+
+```
+uv pip compile --python-version 3.14 --universal requirements.in -o requirements.txt
+uv pip compile --python-version 3.14 --universal requirements-dev.in -o requirements-dev.txt
+```
 
 # How to run automated tests
 

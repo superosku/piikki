@@ -1,5 +1,5 @@
 from flask import jsonify, request
-from flask_jwt import jwt_required
+from flask_jwt_extended import jwt_required
 from voluptuous import All, Length, Required, Schema, Range
 
 from backend.models import TabType, db

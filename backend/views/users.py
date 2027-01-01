@@ -1,7 +1,7 @@
 import datetime
 
 from flask import abort, jsonify, request
-from flask_jwt import current_identity, jwt_required
+from flask_jwt_extended import current_user, jwt_required
 from voluptuous import Boolean, Required, Schema
 
 from backend.models import TeamMembership, User, db
@@ -42,7 +42,7 @@ def remove_user(team, user_id):
         user_id=user_id,
         team=team
     ).one()
-    if user_id == current_identity.id:
+    if user_id == current_user.id:
         return jsonify({
             'errors': {
                 'user_id': ['Cant remove self.']

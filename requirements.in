@@ -1,0 +1,11 @@
+Flask
+Flask-Cors
+Flask-JWT-Extended
+Flask-SQLAlchemy
+SQLAlchemy
+gunicorn
+inflection
+passlib
+psycopg[binary]
+voluptuous
+webpack-manifest

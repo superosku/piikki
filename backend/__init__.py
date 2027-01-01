@@ -1,48 +1,30 @@
 import datetime
 import os
-import time
 
 import sqlalchemy
 import voluptuous
-from flask import Flask
+from flask import Flask, current_app, jsonify, redirect, request
 from flask_cors import CORS
-from flask_jwt import JWT
-from flask_sslify import SSLify
 
+from backend.auth import jwt
 from backend.models import User
 from backend.views import *
 
 
-def authenticate(username, password):
-    if not isinstance(username, str) or not isinstance(password, str):
-        return None
-    user = User.query.filter_by(
-        email=username.lower(),
-        is_invite=False
-    ).one_or_none()
-    if user and user.check_password(password):
-        return user
+def _get_engine_uri(database_uri):
+    # Fly and Heroku use the postgres:// scheme, which SQLAlchemy has dropped
+    if database_uri and database_uri.startswith('postgres://'):
+        return database_uri.replace('postgres://', 'postgresql://', 1)
+    return database_uri
 
 
-def identity(payload):
-    print("Get user identity")
-    user_id = payload.get('identity')
-    if user_id is None:
-        return None
-    retry_count = 0
-    while True:
-        try:
-            return User.query.get(user_id)
-        except sqlalchemy.exc.OperationalError:
-            # Dirty hack:
-            # https://community.fly.io/t/psycopg2-operationalerror-server-closed-the-connection-unexpectedly/9683
-            retry_count += 1
-            print("Retrying...", retry_count)
-            if retry_count > 30:
-                raise
-            db.session.rollback()
-            time.sleep(1)
-            continue
+def _redirect_to_https():
+    if (
+        not current_app.debug and
+        not request.is_secure and
+        request.headers.get('X-Forwarded-Proto', 'http') != 'https'
+    ):
+        return redirect(request.url.replace('http://', 'https://', 1))
 
 
 def create_app(
@@ -50,20 +32,24 @@ def create_app(
 ):
     app = Flask(__name__)
 
-    app.config['SQLALCHEMY_DATABASE_URI'] = database_uri
-    app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+    app.config['SQLALCHEMY_DATABASE_URI'] = _get_engine_uri(database_uri)
+    # Fly closes idle database connections. Check that a connection still
+    # works before using it, and reconnect if it doesn't.
+    app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {'pool_pre_ping': True}
 
     app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY')
 
-    app.config['JWT_EXPIRATION_DELTA'] = datetime.timedelta(hours=50000)
+    # These keep tokens compatible with the ones Flask-JWT created, which are
+    # valid for years. Changing them logs everybody out.
+    app.config['JWT_IDENTITY_CLAIM'] = 'identity'
+    app.config['JWT_HEADER_TYPE'] = 'JWT'
+    app.config['JWT_ACCESS_TOKEN_EXPIRES'] = datetime.timedelta(hours=50000)
+    app.config['JWT_DECODE_LEEWAY'] = 10
 
-    app.config['WEBPACK_MANIFEST_PATH'] = '../build/manifest.json'
-
-    jwt = JWT(app, authenticate, identity)
-    app.jwt = jwt
+    jwt.init_app(app)
 
     CORS(app)
-    SSLify(app)
+    app.before_request(_redirect_to_https)
 
     from backend.models import db
     db.init_app(app)
