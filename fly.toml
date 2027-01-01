@@ -1,12 +1,10 @@
 # fly.toml file generated for piikki on 2022-10-19T15:48:32+03:00
 
 app = "piikki"
+primary_region = "fra"
 kill_signal = "SIGINT"
 kill_timeout = 5
 processes = []
-
-[build]
-  image = "osku/piikki"
 
 [env]
 
