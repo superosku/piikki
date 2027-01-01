@@ -1,7 +1,7 @@
 import React from 'react';
-import moment from 'moment';
 
 import { authDelete } from '../../api.js';
+import { formatDate, formatTime } from '../../dates.js';
 import { connect } from 'react-redux';
 import { showError, showPopup } from '../../popups';
 
@@ -53,16 +53,15 @@ class TabItem extends React.Component {
       // Old entries that have been combined into one
       return <span>
         <i className="fa fa-calendar"></i>
-        Before {moment(this.props.tabItem.added_at).format('DD.MM.YY')}
+        Before {formatDate(this.props.tabItem.added_at)}
       </span>
     }
     return <span>
       <i className="fa fa-calendar"></i>
-      {moment(this.props.tabItem.added_at).format('DD.MM.YY')}
+      {formatDate(this.props.tabItem.added_at)}
       <i className="fa fa-clock-o"></i>
-      {moment(this.props.tabItem.added_at).format('HH:mm')}
+      {formatTime(this.props.tabItem.added_at)}
     </span>
-    return moment(this.props.tabItem.added_at).format('DD.MM.YY - HH:mm');
   }
 
   get price() {

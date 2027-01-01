@@ -1,25 +1,16 @@
-import os
-
-import sys
-from flask import Blueprint, send_from_directory, render_template
-
-from webpack_manifest import webpack_manifest
+from flask import Blueprint, send_from_directory
 
 assets = Blueprint('assets', __name__)
+
+# Vite builds the frontend here. The path is relative to the backend folder.
+BUILD_DIR = '../build'
 
 
 @assets.route('/')
 def index():
-    manifest = webpack_manifest.load(
-        path=os.path.join(sys.path[0], 'build', 'webpack_manifest.json'),
-        static_url='/'
-    )
-    js_path = manifest.javascript.rel_js[0].split('/')[-1]
-    css_path = manifest.styles.rel_css[0].split('/')[-1]
-    # from pdb import set_trace; set_trace()
-    return render_template('index.html', js_path=js_path, css_path=css_path)
+    return send_from_directory(BUILD_DIR, 'index.html')
 
 
 @assets.route('/<path:path>')
 def asset(path):
-    return send_from_directory('../build', path)
+    return send_from_directory(BUILD_DIR, path)

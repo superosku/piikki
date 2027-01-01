@@ -1,12 +1,7 @@
 import React from 'react';
 import { connect } from 'react-redux';
-import store from './../../store.js';
-import MainLayoutContainer from './../main-layout.jsx'
-import { Router, Route, IndexRoute, hashHistory, Link } from 'react-router';
-import { authGet } from '../../api.js'
 import PersonListing from './person-listing.jsx'
 import AddTab from './add-tab.jsx'
-import Spinner from './../misc/spinner.jsx'
 
 
 class TabsSelected extends React.Component {
@@ -16,7 +11,9 @@ class TabsSelected extends React.Component {
         active={true}
       ></PersonListing>
       <AddTab
-        personId ={this.props.params.personId}
+        // Starts with an empty form when the person changes
+        key={this.props.params.personId}
+        personId={this.props.params.personId}
       />
     </div>
   }

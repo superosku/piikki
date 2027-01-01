@@ -1,5 +1,4 @@
-import { createStore, combineReducers } from 'redux'
-import { routerReducer } from 'react-router-redux';
+import { combineReducers, legacy_createStore as createStore } from 'redux'
 
 // Tab items
 
@@ -180,8 +179,7 @@ const store = createStore(combineReducers({
   authState: authReducer,
   tabTypeState: tabTypeReducer,
   tabItemState: tabItemReducer,
-  popupsState: popupsReducer,
-  routing: routerReducer
+  popupsState: popupsReducer
 }));
 
 export default store;

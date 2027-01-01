@@ -1,7 +1,7 @@
 import React from 'react';
 import axios from 'axios';
 import { connect } from 'react-redux';
-import { hashHistory, Link } from 'react-router';
+import { Link, Navigate } from 'react-router';
 
 import store from './../../store.js';
 import Spinner from './../misc/spinner.jsx';
@@ -11,6 +11,9 @@ import { showPopup, showError } from '../../popups.js';
 
 class Login extends React.Component {
   render() {
+    if (this.props.authState.access_token) {
+      return <Navigate to="/after-login" replace />
+    }
     return <div className="login-center">
       <div className="login-vertical-center">
         <div className="login-container">
@@ -70,12 +73,12 @@ class Login extends React.Component {
       loading: true
     });
     axios.post(url, data).then(response => {
+      localStorage.setItem('access_token', response.data.access_token);
+      // This also opens the next page, see render
       store.dispatch({
         type: 'AUTH_SUCCESS',
         data: response.data.access_token
       });
-      localStorage.setItem('access_token', response.data.access_token);
-      hashHistory.push('/after-login');
     }).catch(error => {
       this.setState({
         loading: false
@@ -94,12 +97,6 @@ class Login extends React.Component {
         showError();
       }
     });
-  }
-
-  componentWillMount() {
-    if (this.props.authState.access_token) {
-      hashHistory.push('/after-login');
-    }
   }
 
   constructor(props) {

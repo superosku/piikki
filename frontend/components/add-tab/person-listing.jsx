@@ -1,6 +1,6 @@
 import React from 'react';
 import { connect } from 'react-redux';
-import { Link } from 'react-router';
+import { NavLink } from 'react-router';
 import Spinner from './../misc/spinner.jsx';
 
 
@@ -15,9 +15,8 @@ class PersonListing extends React.Component {
 
             ).map(person =>
               <li key={person.id}>
-                <Link
+                <NavLink
                   to={`/${this.props.currentTeam.slug}/tab/${person.id}`}
-                  activeClassName="active"
                 >
                   <span>
                     {person.name}
@@ -30,7 +29,7 @@ class PersonListing extends React.Component {
                       <i className="fa fa-chevron-right" />
                     </span>
                   </span>
-                </Link>
+                </NavLink>
               </li>
             )
           }

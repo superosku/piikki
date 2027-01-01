@@ -1,25 +1,24 @@
-import json
-
 import pytest
 
 
 @pytest.mark.usefixtures('request_ctx')
 class TestAssets:
-    def test_index_links_to_built_files(self, client, monkeypatch, tmpdir):
-        tmpdir.mkdir('build').join('webpack_manifest.json').write(json.dumps({
-            'status': 'built',
-            'errors': None,
-            'files': {
-                'javascript': ['build/javascript-123.js'],
-                'styles': ['build/styles-123.js', 'build/styles-123.css'],
-            }
-        }))
-        monkeypatch.setattr('sys.path', [str(tmpdir)] + __import__('sys').path)
+    def test_serves_built_files(self, app, client, monkeypatch, tmp_path):
+        assets = tmp_path / 'build' / 'assets'
+        assets.mkdir(parents=True)
+        (tmp_path / 'build' / 'index.html').write_text('<title>Tabs</title>')
+        (assets / 'index-123.js').write_text('run()')
+        (tmp_path / 'backend').mkdir()
+        monkeypatch.setattr(app, 'root_path', str(tmp_path / 'backend'))
+
         response = client.get('/')
         assert response.status_code == 200
-        html = response.get_data(as_text=True)
-        assert 'src="javascript-123.js"' in html
-        assert 'href="styles-123.css"' in html
+        assert response.mimetype == 'text/html'
+        assert response.get_data(as_text=True) == '<title>Tabs</title>'
+
+        response = client.get('/assets/index-123.js')
+        assert response.status_code == 200
+        assert response.get_data(as_text=True) == 'run()'
 
     @pytest.mark.parametrize('path', [
         '/missing.js',

@@ -1,9 +1,11 @@
 import React from 'react';
-import ReactDOM from 'react-dom';
+import { createRoot } from 'react-dom/client';
 import { Provider } from 'react-redux';
-import store from './../store.js';
-import { Router, Route, IndexRoute, hashHistory } from 'react-router';
+import { Navigate, createHashRouter, useOutlet, useParams } from 'react-router';
+import { RouterProvider } from 'react-router/dom';
 
+import { setRouter } from './../navigation.js';
+import store from './../store.js';
 import AfterLogin from './after-login.jsx';
 import BaseTabs from './add-tab/base-tabs.jsx';
 import ChooseOrg from './choose-team/choose-team.jsx';
@@ -21,38 +23,68 @@ import TabsContainer from './add-tab/tabs.jsx';
 import TabsSelectedContainer from './add-tab/tabs-selected.jsx';
 import UnderTeam from './under-team.jsx';
 import UserSettings from './settings/user-setings.jsx';
-import { syncHistoryWithStore } from 'react-router-redux';
 
 
-const history = syncHistoryWithStore(hashHistory, store);
+// Class components can't use hooks, so this gives them the address's
+// parameters as `params` and the page inside them as `children`
+function Page({ component: Component }) {
+  const params = useParams();
+  const outlet = useOutlet();
+  return <Component params={params}>{outlet}</Component>
+}
 
-ReactDOM.render(
+const page = component => <Page component={component} />;
+
+const router = createHashRouter([
+  {
+    path: '/',
+    element: page(Main),
+    children: [
+      { index: true, element: page(Login) },
+      { path: 'login', element: page(Login) },
+      { path: 'register', element: page(Register) },
+      {
+        element: page(LoggedInContainer),
+        children: [
+          { path: 'after-login', element: page(AfterLogin) },
+          { path: 'choose', element: page(ChooseOrg) },
+          { path: 'create-team', element: page(CreateTeam) },
+          {
+            path: ':slug',
+            element: page(UnderTeam),
+            children: [
+              {
+                path: 'tab',
+                element: page(BaseTabs),
+                children: [
+                  { index: true, element: page(TabsContainer) },
+                  { path: ':personId', element: page(TabsSelectedContainer) }
+                ]
+              },
+              { path: 'log', element: page(Log) },
+              {
+                path: 'settings',
+                element: page(Settings),
+                children: [
+                  { path: 'tab-types', element: page(TabTypeSettings) },
+                  { path: 'persons', element: page(PersonSettings) },
+                  { path: 'users', element: page(UserSettings) },
+                  { path: 'personal', element: page(PersonalSettings) }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      { path: '*', element: <Navigate to="/" replace /> }
+    ]
+  }
+]);
+
+setRouter(router);
+
+createRoot(document.getElementById('root')).render(
   <Provider store={store}>
-    <Router history={history}>
-      <Route path="/" component={Main}>
-        <IndexRoute component={Login}/>
-        <Route path="login" component={Login} />
-        <Route path="register" component={Register} />
-        <Route path="/" component={LoggedInContainer}>
-          <Route path="after-login" component={AfterLogin} />
-          <Route path="choose" component={ChooseOrg} />
-          <Route path="create-team" component={CreateTeam} />
-          <Route path=":slug" component={UnderTeam}>
-            <Route path="tab" component={BaseTabs}>
-              <IndexRoute component={TabsContainer}/>
-              <Route path=":personId" component={TabsSelectedContainer}/>
-            </Route>
-            <Route path="log" component={Log} />
-            <Route path="settings" component={Settings}>
-              <Route path="tab-types" component={TabTypeSettings} />
-              <Route path="persons" component={PersonSettings} />
-              <Route path="users" component={UserSettings} />
-              <Route path="personal" component={PersonalSettings} />
-            </Route>
-          </Route>
-        </Route>
-      </Route>
-    </Router>
-  </Provider>,
-  document.getElementById('root')
+    <RouterProvider router={router} />
+  </Provider>
 );

@@ -65,11 +65,12 @@ Start backend server
 flask threaded
 ```
 
-Start webpack dev server with autoreloading.
-On production assets are server by flask.
+Start the Vite dev server, which reloads changes automatically. It needs
+Node 24 or newer. In production `npm run build` builds the frontend to `build`
+and Flask serves it.
 
 ```
-./node_modules/webpack-dev-server/bin/webpack-dev-server.js
+npm run dev
 ```
 
 You can now go to http://localhost:8080/ with your browser
@@ -124,18 +125,22 @@ py.test
 
 ## End to end (e2e) tests
 
-Make sure flask server and webpack-dev-server are running
-
-Make sure selenium is installed and started
+Install a browser for the tests once
 
 ```
-./node_modules/selenium-standalone/bin/selenium-standalone install
-./node_modules/selenium-standalone/bin/selenium-standalone start
+npx playwright install chromium
 ```
 
-Run the tests
+Make sure the Flask server and the Vite dev server are running and run the tests.
+They create new users and teams in the local database.
 
 ```
-./node_modules/nightwatch/bin/nightwatch
+E2E_API_URL=http://127.0.0.1:5000 npm run test:e2e
+```
+
+If Flask serves the built frontend, set its address instead:
+
+```
+E2E_BASE_URL=http://127.0.0.1:5000 npm run test:e2e
 ```
 

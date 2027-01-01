@@ -1,8 +1,10 @@
+@use 'sass:color';
+
 $darkText: #12130f;
 $lightBackground: #d7dedc;
-$lighterBackground: lighten($lightBackground, 7%);
-$slightlyDarkerBackground: darken($lightBackground, 7%);
-$darkerBackground: darken($lightBackground, 30%);
+$lighterBackground: color.adjust($lightBackground, $lightness: 7%);
+$slightlyDarkerBackground: color.adjust($lightBackground, $lightness: -7%);
+$darkerBackground: color.adjust($lightBackground, $lightness: -30%);
 $darkBlue: #D6F6DD;
 $lightBlue: #087e8b;
 $darkBackground: #39393a;
@@ -549,7 +551,7 @@ body, html {
     color: $darkText;
     width: 100%;
     //max-width: 450px;
-    background-color: lighten($lighterBackground, 10%);
+    background-color: color.adjust($lighterBackground, $lightness: 10%);
     //background-color: $lighterBackground;
     //background-color: white;
     border-collapse: collapse;
@@ -611,11 +613,11 @@ body, html {
           }
           .depth {
             //color: $lightBlue;
-            color: mix($darkBackground, $lightBackground);
+            color: color.mix($darkBackground, $lightBackground);
           }
         }
         a.active {
-          border-right: 1px solid darken($lightBackground, 10%);
+          border-right: 1px solid color.adjust($lightBackground, $lightness: -10%);
           background-color: $lightBackground;
           color: $darkBackground;
           .arrow {

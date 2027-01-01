@@ -1,7 +1,8 @@
 import React from 'react';
 import { connect } from 'react-redux';
 import store from './../store.js';
-import { hashHistory } from 'react-router';
+import { navigate } from './../navigation.js';
+import { logout } from './../services.js';
 import { authGet } from './../api.js'
 import Spinner from './misc/spinner.jsx';
 
@@ -17,9 +18,9 @@ class AfterLogin extends React.Component {
           type: 'SET_CURRENT_TEAM',
           data: response.data[0]
         });
-        hashHistory.push('/' + response.data[0].slug + '/tab');
+        navigate('/' + response.data[0].slug + '/tab');
       } else {
-        hashHistory.push('/choose');
+        navigate('/choose');
       }
     }).catch(error => {
       if (!error.response) {

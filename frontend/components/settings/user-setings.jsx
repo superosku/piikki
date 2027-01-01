@@ -5,7 +5,6 @@ import Spinner from './../misc/spinner.jsx';
 import {showError, showFormValidationError, showPopup} from '../../popups';
 import axios from "axios";
 import store from "../../store";
-import {hashHistory} from "react-router";
 
 
 class UserInviteForm extends React.Component {

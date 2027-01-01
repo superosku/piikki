@@ -1,4 +1,4 @@
-FROM node:14-slim AS frontend
+FROM node:26-slim AS frontend
 
 WORKDIR /app
 
@@ -7,10 +7,10 @@ COPY package-lock.json ./
 
 RUN npm ci
 
-COPY webpack.config.js ./
+COPY vite.config.js ./
 COPY frontend ./frontend
 
-RUN ./node_modules/webpack/bin/webpack.js
+RUN npm run build
 
 FROM python:3.14-slim AS backend
 
